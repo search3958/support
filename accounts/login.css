@@ -1,5 +1,5 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz@6..144&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz@6..144&family=Noto+Sans+JP:wght@300;400;500&display=swap");
 
 * {
   box-sizing: border-box;
@@ -303,3 +303,31 @@ font-size: 22px;
   transition: none;
   }
   }
+
+/* ---- 埋め込み（SK Hub のログインの中）: SK's Brand。背景・枠なし、細い線、ネイビー、丸いボタン ---- */
+html.embed body { background: transparent; color: #051766; font-family: "Google Sans Flex", "Noto Sans JP", "Noto Sans KR", system-ui, sans-serif; font-weight: 300; }
+html.embed * { font-family: inherit; }
+html.embed .account-page { min-height: 0; padding: 0; display: block; }
+html.embed .account-header { display: none; }
+html.embed .account-card { max-width: none; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+html.embed .account-tabs { margin: 0 0 26px; gap: 0; border-bottom: 1px solid #d5deee; }
+html.embed .account-tab { color: #52618f; font-size: 16px; font-weight: 400; padding: 16px 0; min-height: 0; margin-bottom: -1px; border-bottom: 2px solid transparent; }
+html.embed .account-tab:hover { background: none; color: #051766; }
+html.embed .account-tab[aria-selected="true"] { color: #051766; font-weight: 500; border-bottom-color: #051766; }
+html.embed .account-tab[aria-selected="true"]::after { display: none; }
+html.embed .account-form { gap: 0; }
+html.embed .account-field { display: block; margin-bottom: 22px; }
+html.embed .account-field label { display: block; font-size: 12px; font-weight: 400; color: #52618f; margin-bottom: 4px; }
+html.embed .account-field input { min-height: 0; padding: 10px 0; border: 0; border-bottom: 1px solid #051766; border-radius: 0; box-shadow: none; background: none; color: #051766; font-size: 16px; font-weight: 300; }
+html.embed .account-field input:hover { border-color: #051766; }
+html.embed .account-field input:focus { border-bottom-width: 2px; box-shadow: none; padding-bottom: 9px; }
+html.embed .account-field input:invalid:not(:placeholder-shown) { border-color: #b3261e; }
+html.embed .account-button { align-self: stretch; width: 100%; margin-top: 8px; min-height: 0; padding: 14px 44px; border-radius: 999px; background: #051766; color: #fff; font-size: 15px; font-weight: 400; box-shadow: none; }
+html.embed .account-button:hover { background: #0a2288; box-shadow: none; }
+html.embed .account-button:focus-visible { outline: 2px solid #3a9fe0; outline-offset: 2px; }
+html.embed .account-button:disabled { background: #9aa6cf; }
+html.embed .account-status { margin: 12px 0 0; font-size: 12.5px; color: #52618f; }
+html.embed .account-status[data-kind="error"] { color: #b3261e; }
+html.embed .account-status[data-kind="success"] { color: #051766; }
+html.embed .account-note { margin: 22px 0 0; padding-top: 0; border-top: 0; font-size: 12.5px; color: #52618f; }
+html.embed .account-note a { color: #1d6fb8; }
