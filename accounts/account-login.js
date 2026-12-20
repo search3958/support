@@ -4,21 +4,6 @@
   const API_BASE = "https://sentaro-0f8-accounts.takesen2278.workers.dev";
   const state = new URLSearchParams(location.search).get("state") || "";
   const requestedOrigin = new URLSearchParams(location.search).get("origin") || "";
-  // 埋め込み（iframe）: SK Hub などの許可した親のページの中に出すとき（?embed=1）。ポップアップのときは今までどおり
-  const EMBED_PARENTS = [/^https:\/\/([a-z0-9-]+\.)*sk-hub\.jp$/, /^https:\/\/search3958\.github\.io$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
-  const embedded = new URLSearchParams(location.search).get("embed") === "1" && window.parent !== window;
-  function parentOrigin() {
-    try { if (location.ancestorOrigins && location.ancestorOrigins.length) return location.ancestorOrigins[0]; } catch (_) {}
-    try { return document.referrer ? new URL(document.referrer).origin : ""; } catch (_) { return ""; }
-  }
-  function embedAllowed() {
-    const parent = parentOrigin();
-    return Boolean(parent) && EMBED_PARENTS.some((re) => re.test(parent)) && parent === new URL(requestedOrigin).origin;
-  }
-  function reportHeight() {
-    if (!embedded) return;
-    try { window.parent.postMessage({ type: "OF8_EMBED_HEIGHT", state, height: Math.ceil(document.documentElement.scrollHeight) }, validateReturnOrigin()); } catch (_) {}
-  }
   function log(event, details = {}) { console.log("[0f8-login]", event, details); }
   function errorLog(event, error, details = {}) { console.error("[0f8-login]", event, error instanceof Error ? error.message : String(error), details); }
   function required(id) { const el = document.getElementById(id); if (!el) { console.error(`[0f8-login] Required element not found: #${id}`); throw new Error(`Required element not found: #${id}`); } return el; }
@@ -37,13 +22,11 @@
   }
   function sendResult(result) {
     const returnOrigin = validateReturnOrigin();
-    const target = embedded ? window.parent : window.opener;
-    if (!target || (!embedded && target.closed)) { log("no_opener", { returnOrigin }); setTimeout(() => window.close(), 500); return; }
+    if (!window.opener || window.opener.closed) { log("no_opener", { returnOrigin }); setTimeout(() => window.close(), 500); return; }
     const payload = { type: "OF8_AUTH_RESULT", version: 2, state, accessToken: result.token, signature: result.signature, dataAccessKey: result.dataAccessKey, account: result.account };
     try {
-      target.postMessage(payload, returnOrigin);
+      window.opener.postMessage(payload, returnOrigin);
       log("auth_result_sent", { returnOrigin, id: result.account?.id });
-      if (embedded) return;
       setTimeout(() => {
         if (!window.closed) {
           log("closing_login_popup_after_result");
@@ -80,10 +63,7 @@
   }
   function init() {
     const loginForm = required("login-form"); const registerForm = required("register-form"); const loginStatus = required("login-status"); const registerStatus = required("register-status");
-    validateReturnOrigin();
-    if (embedded && !embedAllowed()) { document.querySelector(".account-card").innerHTML = "<p class=\"account-note\" style=\"border:0\">この場所では、ログイン画面を埋め込めません。</p>"; return; }
-    initTabs();
-    if (embedded) { new ResizeObserver(reportHeight).observe(document.body); reportHeight(); }
+    validateReturnOrigin(); initTabs();
     loginForm.addEventListener("submit", (event) => { event.preventDefault(); submit("/v1/auth/login", loginForm, loginStatus); });
     registerForm.addEventListener("submit", (event) => { event.preventDefault(); submit("/v1/accounts/register", registerForm, registerStatus); });
     log("ready", { returnOrigin: requestedOrigin });
